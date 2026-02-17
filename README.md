@@ -6,8 +6,8 @@ MCP server integrations for CRM and outreach tools used at Alien Intelligence.
 
 | Directory | Tool | Method | Status |
 |-----------|------|--------|--------|
-| `folk-mcp/` | Folk CRM | Direct MCP server (FastMCP) | In progress |
-| `lemlist-n8n/` | Lemlist | n8n workflow as MCP server | Planned |
+| `folk-mcp/` | Folk CRM | Direct MCP server (FastMCP) | Blocked (needs premium) |
+| `lemlist-n8n/` | Lemlist | n8n workflow as MCP server | Ready to configure |
 
 ## Architecture
 
@@ -16,10 +16,11 @@ MCP server integrations for CRM and outreach tools used at Alien Intelligence.
 
 ## Prerequisites
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/) package manager
-- Folk API key (folk.app > Settings > Developers)
-- n8n instance (for Lemlist integration)
+- Python 3.13+ (conda env `mcp-crm`) + [uv](https://docs.astral.sh/uv/) for Folk MCP
+- Node.js + npx (for `mcp-remote` bridge to n8n)
+- Folk API key — folk.app > Settings > Developers (requires premium)
+- Lemlist API key — lemlist app > Settings > Integrations > API
+- n8n instance with MCP Server Trigger support
 
 ## Quick Start
 
