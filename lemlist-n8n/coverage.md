@@ -10,12 +10,12 @@ Source: Custom n8n workflow using HTTP Request nodes against the Lemlist API.
 
 | # | Operation | Lemlist API Endpoint | MCP Tool Name | In Custom Workflow | Tested | Notes |
 |---|-----------|---------------------|---------------|-------------------|--------|-------|
-| 1 | List all campaigns | `GET /api/campaigns` | `list_campaigns` | ✅ Target | ⬜ | |
-| 2 | Get campaign stats | `GET /api/campaigns/{id}` | `get_campaign_stats` | ✅ Target | ⬜ | Returns campaign details + stats |
-| 3 | Create a lead | `POST /api/campaigns/{id}/leads/{email}` | `create_lead` | ✅ Target | ⬜ | Adds lead to a specific campaign |
-| 4 | Get a lead | `GET /api/campaigns/{id}/leads/{email}` | `get_lead` | ✅ Target | ⬜ | Lookup by email within a campaign |
-| 5 | Delete a lead | `DELETE /api/campaigns/{id}/leads/{email}` | `delete_lead` | ✅ Target | ⬜ | Removes lead from a campaign |
-| 6 | Get all activities | `GET /api/activities` | `get_activities` | ✅ Target | ⬜ | Lists events (sent, opened, clicked, replied, bounced) |
+| 1 | List all campaigns | `GET /api/campaigns` | `list_campaigns` | ✅ Built | ⬜ | |
+| 2 | Get campaign stats | `GET /api/campaigns/{id}` | `get_campaign_stats` | ✅ Built | ⬜ | Returns campaign details + stats |
+| 3 | Create a lead | `POST /api/campaigns/{id}/leads/{email}` | `create_lead` | ✅ Built | ⬜ | Adds lead to a specific campaign |
+| 4 | Get a lead | `GET /api/campaigns/{id}/leads/{email}` | `get_lead` | ✅ Built | ⬜ | Lookup by email within a campaign |
+| 5 | Delete a lead | `DELETE /api/campaigns/{id}/leads/{email}` | `delete_lead` | ✅ Built | ⬜ | Removes lead from a campaign |
+| 6 | Get all activities | `GET /api/activities` | `get_activities` | ✅ Built | ⬜ | Lists events (sent, opened, clicked, replied, bounced) |
 
 ---
 
@@ -61,6 +61,6 @@ The following Lemlist API capabilities are **not included** in this custom workf
 | Enrichment | 0 | — | 3 ops |
 | Unsubscribe list | 0 | — | 3 ops |
 | Team | 0 | — | 1 op |
-| **Total in workflow** | **6** | **⬜ 0/6** | **8 ops deferred** |
+| **Total in workflow** | **6** | **⬜ 0/6 — pending live test** | **8 ops deferred** |
 
 Update this table after completing `test-checklist.md`.

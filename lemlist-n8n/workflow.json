@@ -1,0 +1,266 @@
+{
+  "name": "Lemlist MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "lemlist-mcp-server"
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000001",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        400
+      ],
+      "webhookId": "lemlist-mcp-server"
+    },
+    {
+      "parameters": {
+        "name": "list_campaigns",
+        "description": "List all Lemlist campaigns with their IDs, names, and status",
+        "method": "GET",
+        "url": "https://api.lemlist.com/api/campaigns",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lemlistApi",
+        "options": {}
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000002",
+      "name": "list_campaigns",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        60
+      ],
+      "credentials": {
+        "lemlistApi": {
+          "id": "2Xq7j5BEuDXNY0Qg",
+          "name": "Lemlist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "get_campaign_stats",
+        "description": "Get details and statistics for a specific Lemlist campaign",
+        "method": "GET",
+        "url": "=https://api.lemlist.com/api/campaigns/{{ $fromAI('campaignId', 'The campaign ID') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lemlistApi",
+        "options": {}
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000003",
+      "name": "get_campaign_stats",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        200
+      ],
+      "credentials": {
+        "lemlistApi": {
+          "id": "2Xq7j5BEuDXNY0Qg",
+          "name": "Lemlist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "create_lead",
+        "description": "Add a new lead to a Lemlist campaign",
+        "method": "POST",
+        "url": "=https://api.lemlist.com/api/campaigns/{{ $fromAI('campaignId', 'The campaign ID') }}/leads/{{ $fromAI('email', 'The lead email address') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lemlistApi",
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "firstName",
+              "value": "={{ $fromAI('firstName', 'First name') }}"
+            },
+            {
+              "name": "lastName",
+              "value": "={{ $fromAI('lastName', 'Last name') }}"
+            },
+            {
+              "name": "companyName",
+              "value": "={{ $fromAI('companyName', 'Company name') }}"
+            }
+          ]
+        }
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000004",
+      "name": "create_lead",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        340
+      ],
+      "credentials": {
+        "lemlistApi": {
+          "id": "2Xq7j5BEuDXNY0Qg",
+          "name": "Lemlist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "get_lead",
+        "description": "Get details for a specific lead in a Lemlist campaign",
+        "method": "GET",
+        "url": "=https://api.lemlist.com/api/campaigns/{{ $fromAI('campaignId', 'The campaign ID') }}/leads/{{ $fromAI('email', 'The lead email address') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lemlistApi",
+        "options": {}
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000005",
+      "name": "get_lead",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        480
+      ],
+      "credentials": {
+        "lemlistApi": {
+          "id": "2Xq7j5BEuDXNY0Qg",
+          "name": "Lemlist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "delete_lead",
+        "description": "Remove a lead from a Lemlist campaign",
+        "method": "DELETE",
+        "url": "=https://api.lemlist.com/api/campaigns/{{ $fromAI('campaignId', 'The campaign ID') }}/leads/{{ $fromAI('email', 'The lead email address') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lemlistApi",
+        "options": {}
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000006",
+      "name": "delete_lead",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        620
+      ],
+      "credentials": {
+        "lemlistApi": {
+          "id": "2Xq7j5BEuDXNY0Qg",
+          "name": "Lemlist account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "get_activities",
+        "description": "List all recent Lemlist activities (sends, opens, clicks, replies, bounces)",
+        "method": "GET",
+        "url": "https://api.lemlist.com/api/activities",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lemlistApi",
+        "options": {}
+      },
+      "id": "a1e2c3d4-0001-4000-b000-000000000007",
+      "name": "get_activities",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        760
+      ],
+      "credentials": {
+        "lemlistApi": {
+          "id": "2Xq7j5BEuDXNY0Qg",
+          "name": "Lemlist account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "list_campaigns": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_campaign_stats": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_activities": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "n8n_workflow_id": "nv32Lo6PQu1U3ZJ1",
+    "active": true,
+    "mcp_endpoint_path": "lemlist-mcp-server",
+    "note": "Bearer token auth must be configured manually in n8n UI (MCP Server Trigger > Authentication). API key stored as Lemlist credential in n8n, not in this file."
+  }
+}
