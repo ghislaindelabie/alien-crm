@@ -2,18 +2,18 @@
 
 **Maintained by**: Orchestrator session
 **Last updated**: Feb 18, 2026
-**Overall status**: 🟡 Sessions A/B/C launched — awaiting completion
+**Overall status**: 🟢 Sessions A/B/C Part 1 complete — gate open for Session C Part 2 (awaiting Notion DB IDs)
 
 ---
 
 ## Session Registry
 
-| Session | Phase | Branch | Status | Completion signal |
-|---------|-------|--------|--------|-------------------|
-| **A** | Phase 0 — Notion CRM Setup | `feature/phase0-notion-setup` | ✅ Done — Feb 18 | Update this row to ✅ |
-| **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | ✅ Done — Feb 18 | Update this row to ✅ |
-| **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | ✅ Done — Feb 18 | Update this row to ✅ |
-| **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | 🔒 Gated — needs DB IDs | Update after gate clears |
+| Session | Phase | Branch | Worktree | Status |
+|---------|-------|--------|----------|--------|
+| **A** | Phase 0 — Notion CRM Setup | `feature/phase0-notion-setup` | `.trees/session-a` | ✅ Done — Feb 18 |
+| **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | `.trees/session-b` | ✅ Done — Feb 18 |
+| **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | `.trees/session-c` | ✅ Done — Feb 18 |
+| **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | 🔒 Gated — awaiting Notion DB IDs from Ghislain |
 
 ---
 
@@ -196,3 +196,16 @@ If a session encounters a blocker (missing info, ambiguous spec, external depend
 - Only the orchestrator writes to `PROGRESS.md` (at `/Productivity/CRM/PROGRESS.md`)
 - Orchestrator checks SESSION-COORDINATION.md to track parallel session progress
 - Phase 3 planning begins after all sessions signal complete and Ghislain validates Phase 0/1/2 outputs
+
+## Worktree Infrastructure
+
+All parallel sessions now run in isolated git worktrees. See `CLAUDE.md` for full setup instructions.
+
+| Directory | Branch | Purpose |
+|-----------|--------|---------|
+| `.` (repo root) | `v0.1.0` | Orchestrator — coordination files only |
+| `.trees/session-a` | `feature/phase0-notion-setup` | Session A workspace |
+| `.trees/session-b` | `feature/phase1-lemlist-mcp` | Session B workspace |
+| `.trees/session-c` | `feature/phase2-notion-mcp` | Session C workspace |
+
+**To resume Session C Part 2**: `cd .trees/session-c && claude` — then provide Notion DB IDs.
