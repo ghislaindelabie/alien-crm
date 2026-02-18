@@ -1,6 +1,6 @@
 # Lemlist MCP via n8n — Operation Coverage (Appendix B)
 
-Source: n8n workflow template [#5233](https://n8n.io/workflows/5233-ai-agents-can-create-enrich-leads-with-this-lemlist-tool-mcp-server/)
+Source: Custom n8n workflow using HTTP Request nodes against the Lemlist API.
 
 **Instructions:** After running `test-checklist.md`, update the `Tested` and `Notes` columns.
 
@@ -8,58 +8,59 @@ Source: n8n workflow template [#5233](https://n8n.io/workflows/5233-ai-agents-ca
 
 ## Coverage Table
 
-| # | Operation | MCP Tool Name | Available via n8n #5233 | Tested | Notes |
-|---|-----------|---------------|-------------------------|--------|-------|
-| 1 | List all campaigns | `get_all_campaigns` | ✅ Yes | ⬜ | |
-| 2 | Get campaign details | `get_a_campaign` | ✅ Yes | ⬜ | Requires `campaignId` |
-| 3 | Get campaign stats | `get_campaign_stats` | ✅ Yes | ⬜ | Returns sent/opened/clicked/replied |
-| 4 | Create a lead | `create_a_lead` | ✅ Yes | ⬜ | Adds lead to a specific campaign |
-| 5 | Get a lead | `get_a_lead` | ✅ Yes | ⬜ | Lookup by email within a campaign |
-| 6 | Delete a lead | `delete_a_lead` | ✅ Yes | ⬜ | Removes lead from a campaign |
-| 7 | Unsubscribe a lead | `unsubscribe_a_lead` | ✅ Yes | ⬜ | Campaign-level unsubscribe |
-| 8 | Get all activities | `get_all_activities` | ✅ Yes | ⬜ | Lists all events (sent, opened, clicked, replied, bounced) |
-| 9 | Enrich a lead | `enrich_a_lead` | ✅ Yes | ⬜ | Enriches by email; consumes credits |
-| 10 | Enrich a person | `enrich_a_person` | ✅ Yes | ⬜ | Enriches by email or LinkedIn URL |
-| 11 | Get enrichment result | `get_enrichment_result` | ✅ Yes | ⬜ | Async result fetch for jobs from ops 9–10 |
-| 12 | Add to unsubscribe list | `add_to_unsubscribe_list` | ✅ Yes | ⬜ | Global unsubscribe list |
-| 13 | Delete from unsubscribe list | `delete_from_unsubscribe_list` | ✅ Yes | ⬜ | Global unsubscribe list |
-| 14 | Get unsubscribed emails | `get_unsubscribed_emails` | ✅ Yes | ⬜ | Global unsubscribe list |
-| 15 | Get team info | `get_team_info` | ✅ Yes | ⬜ | Returns team name, seats, owner |
+| # | Operation | Lemlist API Endpoint | MCP Tool Name | In Custom Workflow | Tested | Notes |
+|---|-----------|---------------------|---------------|-------------------|--------|-------|
+| 1 | List all campaigns | `GET /api/campaigns` | `list_campaigns` | ✅ Target | ⬜ | |
+| 2 | Get campaign stats | `GET /api/campaigns/{id}` | `get_campaign_stats` | ✅ Target | ⬜ | Returns campaign details + stats |
+| 3 | Create a lead | `POST /api/campaigns/{id}/leads/{email}` | `create_lead` | ✅ Target | ⬜ | Adds lead to a specific campaign |
+| 4 | Get a lead | `GET /api/campaigns/{id}/leads/{email}` | `get_lead` | ✅ Target | ⬜ | Lookup by email within a campaign |
+| 5 | Delete a lead | `DELETE /api/campaigns/{id}/leads/{email}` | `delete_lead` | ✅ Target | ⬜ | Removes lead from a campaign |
+| 6 | Get all activities | `GET /api/activities` | `get_activities` | ✅ Target | ⬜ | Lists events (sent, opened, clicked, replied, bounced) |
 
 ---
 
-## Operations Not Available in Template #5233
+## Operations Not in Scope (v1)
 
-The following Lemlist API capabilities are **not exposed** by template #5233 and therefore not available via this MCP integration:
+The following Lemlist API capabilities are **not included** in this custom workflow. They can be added later as needed.
 
-| Operation | Lemlist API endpoint | Workaround |
-|-----------|---------------------|------------|
-| Update lead properties | `PATCH /leads/{email}` | Delete and recreate lead, or update directly in Lemlist UI |
-| Pause / resume a campaign | `POST /campaigns/{id}/pause` | Use Lemlist UI directly |
-| Duplicate a campaign | — | Use Lemlist UI |
-| List sequences / steps | `GET /campaigns/{id}/sequences` | Not available via MCP |
-| Get sequence schedule | — | Not available via MCP |
-| Create campaign | `POST /campaigns` | Not available via MCP |
-| Import leads in bulk (CSV) | — | Use Lemlist UI bulk import |
-| Webhook management | `POST /hooks` | Configure in Lemlist Settings |
-| Team member management | — | Use Lemlist UI |
+| # | Operation | Lemlist API Endpoint | Scope | Notes |
+|---|-----------|---------------------|-------|-------|
+| 7 | Unsubscribe a lead | `POST /api/campaigns/{id}/leads/{email}/unsubscribe` | Future | Campaign-level unsubscribe |
+| 8 | Enrich a lead | `POST /api/enrich` | Future | Enriches by email; consumes credits |
+| 9 | Enrich a person | `POST /api/enrich` | Future | Enriches by email or LinkedIn URL |
+| 10 | Get enrichment result | `GET /api/enrich/{id}` | Future | Async result fetch |
+| 11 | Add to unsubscribe list | `POST /api/unsubscribes` | Future | Global unsubscribe list |
+| 12 | Delete from unsubscribe list | `DELETE /api/unsubscribes` | Future | Global unsubscribe list |
+| 13 | Get unsubscribed emails | `GET /api/unsubscribes` | Future | Global unsubscribe list |
+| 14 | Get team info | `GET /api/team` | Future | Returns team name, seats, owner |
+| 15 | Update lead properties | `PATCH /api/leads/{email}` | Future | Not in original template either |
 
-> **Note on sequences:** n8n template #5233 does not expose sequence-level operations (list steps, get schedule, pause/resume individual steps). If sequence management via MCP is needed, a custom n8n workflow would need to be built wrapping the Lemlist API endpoints directly.
+> **Expansion plan:** Once the 6 priority operations are validated, additional operations can be added by creating new HTTP Request nodes in the n8n workflow and connecting them to the MCP Server Trigger. No structural changes required.
+
+---
+
+## Operations Not Available via Lemlist API
+
+| Operation | Workaround |
+|-----------|------------|
+| Pause / resume a campaign | Use Lemlist UI directly |
+| Duplicate a campaign | Use Lemlist UI |
+| Create campaign | Use Lemlist UI |
+| Import leads in bulk (CSV) | Use Lemlist UI bulk import |
+| Webhook management | Configure in Lemlist Settings |
 
 ---
 
 ## Coverage Summary
 
-| Category | Total ops in template | Tested | Gap |
-|----------|-----------------------|--------|-----|
-| Campaign management | 3 | ⬜ 0/3 | None — all major ops covered |
-| Lead management | 4 | ⬜ 0/4 | Update lead not available |
-| Activity | 1 | ⬜ 0/1 | None |
-| Enrichment | 3 | ⬜ 0/3 | None |
-| Unsubscribe list | 3 | ⬜ 0/3 | None |
-| Team | 1 | ⬜ 0/1 | None |
-| Sequences | 0 | — | ❌ Not in template |
-| Campaign CRUD (create/pause) | 0 | — | ❌ Not in template |
-| **Total available** | **15** | **⬜ 0/15** | |
+| Category | Ops in workflow | Tested | Out of scope (v1) |
+|----------|----------------|--------|--------------------|
+| Campaign management | 2 | ⬜ 0/2 | — |
+| Lead management | 3 | ⬜ 0/3 | Unsubscribe (1 op) |
+| Activity | 1 | ⬜ 0/1 | — |
+| Enrichment | 0 | — | 3 ops |
+| Unsubscribe list | 0 | — | 3 ops |
+| Team | 0 | — | 1 op |
+| **Total in workflow** | **6** | **⬜ 0/6** | **8 ops deferred** |
 
 Update this table after completing `test-checklist.md`.

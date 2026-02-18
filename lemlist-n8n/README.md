@@ -1,35 +1,22 @@
 # Lemlist MCP Server via n8n
 
-Exposes Lemlist operations as MCP tools using n8n's [MCP Server Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/) node and [workflow template #5233](https://n8n.io/workflows/5233-ai-agents-can-create-enrich-leads-with-this-lemlist-tool-mcp-server/).
+Exposes Lemlist operations as MCP tools using n8n's [MCP Server Trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/) node and a custom workflow built with HTTP Request nodes calling the Lemlist API directly.
 
-## Available Operations (15 tools)
+This workflow covers **6 priority operations**. See `coverage.md` for the full operation list and expansion plan.
+
+## Available Operations (6 tools)
 
 ### Campaign Management
-- **Get a campaign** — Fetch campaign details
-- **Get all campaigns** — List all campaigns
-- **Get campaign stats** — Campaign performance metrics
+- **List all campaigns** — `GET /api/campaigns`
+- **Get campaign stats** — `GET /api/campaigns/{id}`
 
 ### Lead Management
-- **Create a lead** — Add a lead to a campaign
-- **Delete a lead** — Remove a lead from a campaign
-- **Get a lead** — Fetch lead details
-- **Unsubscribe a lead** — Unsubscribe from a campaign
+- **Create a lead** — `POST /api/campaigns/{id}/leads/{email}`
+- **Get a lead** — `GET /api/campaigns/{id}/leads/{email}`
+- **Delete a lead** — `DELETE /api/campaigns/{id}/leads/{email}`
 
 ### Activity
-- **Get all activities** — List campaign activities
-
-### Enrichment
-- **Enrich a lead** — Enrich using email or LinkedIn URL
-- **Enrich a person** — Enrich a person using email or LinkedIn URL
-- **Get enrichment result** — Fetch completed enrichment data
-
-### Unsubscribe List
-- **Add to unsubscribe list** — Add email to global unsubscribe
-- **Delete from unsubscribe list** — Remove email from unsubscribe
-- **Get unsubscribed emails** — List all unsubscribed emails
-
-### Team
-- **Get team info** — Fetch team details
+- **Get all activities** — `GET /api/activities`
 
 ## Setup
 
@@ -39,11 +26,17 @@ Exposes Lemlist operations as MCP tools using n8n's [MCP Server Trigger](https:/
 - Lemlist API key (lemlist app > Settings > Integrations > API)
 - n8n bearer token for MCP authentication
 
-### Step 1: Import the Workflow Template
+### Step 1: Create the Workflow
 
-1. In n8n, go to **Workflows > Import from URL**
-2. Use template URL: `https://n8n.io/workflows/5233-ai-agents-can-create-enrich-leads-with-this-lemlist-tool-mcp-server/`
-3. Or search for template **#5233** in the n8n template library
+The workflow is built as a custom n8n workflow using HTTP Request nodes. Two approaches:
+
+**Option A — Import from JSON (recommended):**
+1. In n8n, go to **Workflows > Import from file**
+2. Import `workflow.json` from this directory
+3. The workflow contains an MCP Server Trigger + 6 HTTP Request tool nodes
+
+**Option B — Build via n8n API:**
+Session D builds the workflow programmatically using either the n8n Workflow Builder MCP or the n8n REST API. See the build plan in the project root for details.
 
 ### Step 2: Configure Lemlist Credentials in n8n
 
@@ -54,7 +47,7 @@ Exposes Lemlist operations as MCP tools using n8n's [MCP Server Trigger](https:/
 
 ### Step 3: Configure MCP Server Trigger Authentication
 
-1. Open the imported workflow
+1. Open the workflow
 2. Click on the **MCP Server Trigger** node
 3. Under **Authentication**, choose **Bearer Auth**
 4. Create a credential with a strong token (this becomes your `MCP_BEARER_TOKEN`)
@@ -87,24 +80,28 @@ claude mcp add lemlist \
 
 In Claude Code, test with:
 - "List my lemlist campaigns"
-- "Get activities for the last campaign"
-- "Show me unsubscribed emails"
+- "Get stats for campaign [ID]"
+- "Show me recent activities"
+
+See `test-checklist.md` for the full verification checklist.
 
 ## Architecture
 
 ```
 Claude Code
-    │
-    ├── npx mcp-remote (stdio ↔ SSE bridge)
-    │
-    ├── n8n MCP Server Trigger (SSE/HTTP endpoint)
-    │       │
-    │       ├── Lemlist Tool: Get Campaign
-    │       ├── Lemlist Tool: Create Lead
-    │       ├── Lemlist Tool: Enrich Lead
-    │       └── ... (15 operations total)
-    │
-    └── Lemlist API (api.lemlist.com)
+    |
+    +-- npx mcp-remote (stdio <-> SSE bridge)
+    |
+    +-- n8n MCP Server Trigger (SSE/HTTP endpoint)
+    |       |
+    |       +-- list_campaigns        GET /api/campaigns
+    |       +-- get_campaign_stats    GET /api/campaigns/{id}
+    |       +-- create_lead           POST /api/campaigns/{id}/leads/{email}
+    |       +-- get_lead              GET /api/campaigns/{id}/leads/{email}
+    |       +-- delete_lead           DELETE /api/campaigns/{id}/leads/{email}
+    |       +-- get_activities        GET /api/activities
+    |
+    +-- Lemlist API (api.lemlist.com)
 ```
 
 ## Troubleshooting
@@ -119,12 +116,12 @@ Claude Code
 - Verify the MCP Server Trigger node has authentication enabled
 
 ### Tools not appearing
-- Ensure all Lemlist Tool nodes are connected to the MCP Server Trigger
+- Ensure all HTTP Request tool nodes are connected to the MCP Server Trigger
 - Re-activate the workflow after making changes
 
 ### n8n execution timeout
 - n8n imposes a 5-minute timeout on MCP-triggered executions
-- For long-running enrichment tasks, check results asynchronously
+- If a request takes too long, check Lemlist API status
 
 ## Security
 
@@ -142,5 +139,5 @@ The `setup.sh` script passes the bearer token directly to `claude mcp add` as a 
 
 - [n8n MCP Server Trigger docs](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/)
 - [Accessing n8n MCP server](https://docs.n8n.io/advanced-ai/accessing-n8n-mcp-server/)
-- [Template #5233](https://n8n.io/workflows/5233-ai-agents-can-create-enrich-leads-with-this-lemlist-tool-mcp-server/)
+- [Lemlist API docs](https://developer.lemlist.com/)
 - [mcp-remote (npm)](https://www.npmjs.com/package/mcp-remote)

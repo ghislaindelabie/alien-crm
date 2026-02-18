@@ -2,7 +2,7 @@
 
 **Maintained by**: Orchestrator session
 **Last updated**: Feb 18, 2026
-**Overall status**: 🟡 Sessions A/B/C Part 1 complete — 3/4 Notion DB IDs known — gate opens when Interactions DB is created
+**Overall status**: 🟡 Sessions A/B/C Part 1 complete — Session D planned (n8n workflow build) — 3/4 Notion DB IDs known
 
 ---
 
@@ -14,6 +14,7 @@
 | **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | `.trees/session-b` | ✅ Done — Feb 18 |
 | **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | `.trees/session-c` | ✅ Done — Feb 18 |
 | **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | 🟡 3/4 DB IDs available — awaiting Interactions DB creation (task 0.6) |
+| **D** | Phase 1 — Build Lemlist n8n workflow | `feature/phase1-lemlist-build` | `.trees/session-d` | ⬜ Planned — gated on n8n API key + Lemlist credential in n8n |
 
 ---
 
@@ -28,9 +29,10 @@ No two sessions may write to the same file. The orchestrator manages everything 
 | `notion-crm/import-guide.md` | Session A | Folk CSV → Notion import guide |
 | `notion-crm/prompt-templates.md` | Session C | MCP prompt templates (uses {{DB_ID}} placeholders until gate) |
 | `notion-crm/mcp-guide.md` | Session C | How Claude queries the Notion CRM |
-| `lemlist-n8n/test-checklist.md` | Session B | Test cases for Lemlist MCP |
-| `lemlist-n8n/coverage.md` | Session B | Appendix B: 15 ops × coverage columns |
-| `lemlist-n8n/README.md` | Session B | Minor verification edits only |
+| `lemlist-n8n/test-checklist.md` | Orchestrator | Test cases for Lemlist MCP (6 priority ops) |
+| `lemlist-n8n/coverage.md` | Orchestrator | Appendix B: 6 priority ops + expansion plan |
+| `lemlist-n8n/README.md` | Orchestrator | Setup guide for custom workflow |
+| `lemlist-n8n/workflow.json` | Session D | Exported n8n workflow (built during Session D) |
 | `CLAUDE.md` | Orchestrator | ← do not edit |
 | `README.md` | Orchestrator | ← do not edit |
 | `SESSION-COORDINATION.md` | Orchestrator + sessions (status column only) | Sessions update their own row only |
@@ -140,25 +142,65 @@ Once DB IDs received:
 
 ---
 
+## Session D — Brief (Phase 1: Build Lemlist n8n Workflow)
+
+**Branch**: `feature/phase1-lemlist-build`
+**Worktree**: `.trees/session-d`
+
+**Goal**: Build a custom n8n workflow that exposes 6 Lemlist operations as MCP tools, replacing the paid template #5233.
+
+**Prerequisites** (must be met before Session D starts):
+1. n8n API key generated (n8n Settings > API > Create API key)
+2. Lemlist credentials created in n8n (n8n Credentials > Add Credential > Lemlist)
+3. n8n Workflow Builder MCP registered in Claude Code (Option A), or n8n REST API URL/key available (Option B)
+
+**Approach**: Test-driven, step-by-step. Each operation follows: create node > activate workflow > test via MCP > verify > document > next.
+
+**Operations to build** (in order):
+1. `list_campaigns` — `GET /api/campaigns`
+2. `get_campaign_stats` — `GET /api/campaigns/{id}`
+3. `create_lead` — `POST /api/campaigns/{id}/leads/{email}`
+4. `get_lead` — `GET /api/campaigns/{id}/leads/{email}`
+5. `delete_lead` — `DELETE /api/campaigns/{id}/leads/{email}`
+6. `get_activities` — `GET /api/activities`
+
+**Deliverables**:
+- `lemlist-n8n/workflow.json` — Exported n8n workflow
+- Updated `lemlist-n8n/coverage.md` — All 6 ops marked ✅ Tested
+
+**Commit messages**: use `feat:` prefix. Create PR to `v0.1.0` when done.
+
+**Completion signal**: Update Session D row in this file to ✅ and add date.
+
+---
+
 ## Dependency Map
 
 ```
-Session A ──────────────────────────────────────────────┐
+Session A ──── ✅ Done ─────────────────────────────────┐
                                                          ▼
-Session B (fully independent) ──────────────────────► All done → Orchestrator syncs PROGRESS.md
+Session B ──── ✅ Done ─────────────────────────────► Orchestrator syncs PROGRESS.md
                                                          ▲
-Session C Part 1 ──────────────────────────────────────┤
+Session C Part 1 ── ✅ Done ───────────────────────────┤
                                                          │
 [Gate: Ghislain creates Notion DBs + provides IDs]      │
                                                          │
-Session C Part 2 ──────────────────────────────────────┘
+Session C Part 2 ── 🟡 Awaiting Interactions DB ───────┘
+
+[Gate: n8n API key + Lemlist credential in n8n]
+                         │
+                         ▼
+Session D ── ⬜ Planned ── Build Lemlist n8n workflow (6 ops)
+                         │
+                         ▼
+Task 3 (manual) ── Register Lemlist MCP + run full test checklist
 ```
 
-Session B has no dependencies — it can run and complete fully in parallel with A and C.
+Sessions A, B, C Part 1 are complete.
 
-Session C Part 1 has no dependencies — it can run in parallel with A and B.
+Session C Part 2 depends on: Ghislain completing task 0.6 (Interactions DB created) AND providing DB ID.
 
-Session C Part 2 depends on: Ghislain completing tasks 0.3–0.6 (Notion DBs created) AND providing DB IDs.
+Session D depends on: n8n API key generated + Lemlist credential created in n8n + builder MCP or REST access configured.
 
 ---
 
@@ -207,6 +249,7 @@ All parallel sessions now run in isolated git worktrees. See `CLAUDE.md` for ful
 | `.trees/session-a` | `feature/phase0-notion-setup` | Session A workspace |
 | `.trees/session-b` | `feature/phase1-lemlist-mcp` | Session B workspace |
 | `.trees/session-c` | `feature/phase2-notion-mcp` | Session C workspace |
+| `.trees/session-d` | `feature/phase1-lemlist-build` | Session D workspace (create when prerequisites met) |
 
 **To resume Session C Part 2**: `cd .trees/session-c && claude` — provide the DB IDs below and ask it to replace placeholders and run live tests.
 
