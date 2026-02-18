@@ -11,8 +11,8 @@
 | Session | Phase | Branch | Status | Completion signal |
 |---------|-------|--------|--------|-------------------|
 | **A** | Phase 0 — Notion CRM Setup | `feature/phase0-notion-setup` | ⬜ Not started | Update this row to ✅ |
-| **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | ⬜ Not started | Update this row to ✅ |
-| **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | ⬜ Not started | Update this row to ✅ |
+| **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | ✅ Done — Feb 18 | Update this row to ✅ |
+| **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | ✅ Done — Feb 18 | Update this row to ✅ |
 | **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | 🔒 Gated — needs DB IDs | Update after gate clears |
 
 ---
