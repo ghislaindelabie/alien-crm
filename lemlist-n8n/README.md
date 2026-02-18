@@ -126,6 +126,18 @@ Claude Code
 - n8n imposes a 5-minute timeout on MCP-triggered executions
 - For long-running enrichment tasks, check results asynchronously
 
+## Security
+
+**Never commit credentials to this repository.**
+
+| Secret | Where it belongs |
+|--------|-----------------|
+| Lemlist API key | n8n Credentials store only |
+| n8n MCP bearer token | Claude Code config only (`claude mcp add` via `setup.sh`) |
+| n8n instance URL | Claude Code config only |
+
+The `setup.sh` script passes the bearer token directly to `claude mcp add` as a command-line argument — it is stored in Claude Code's internal config and never written to any file in this repo. If you accidentally paste a token into a file, remove it and rotate the token immediately.
+
 ## References
 
 - [n8n MCP Server Trigger docs](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/)
