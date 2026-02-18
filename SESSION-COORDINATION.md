@@ -146,6 +146,7 @@ Once DB IDs received:
 
 **Branch**: `feature/phase1-lemlist-build`
 **Worktree**: `.trees/session-d`
+**Full build plan**: `lemlist-n8n/BUILD_PLAN.md` — **read this first**, it contains prerequisites, build options, step-by-step instructions, node configuration details, and test prompts.
 
 **Goal**: Build a custom n8n workflow that exposes 6 Lemlist operations as MCP tools, replacing the paid template #5233.
 
@@ -153,16 +154,6 @@ Once DB IDs received:
 1. n8n API key generated (n8n Settings > API > Create API key)
 2. Lemlist credentials created in n8n (n8n Credentials > Add Credential > Lemlist)
 3. n8n Workflow Builder MCP registered in Claude Code (Option A), or n8n REST API URL/key available (Option B)
-
-**Approach**: Test-driven, step-by-step. Each operation follows: create node > activate workflow > test via MCP > verify > document > next.
-
-**Operations to build** (in order):
-1. `list_campaigns` — `GET /api/campaigns`
-2. `get_campaign_stats` — `GET /api/campaigns/{id}`
-3. `create_lead` — `POST /api/campaigns/{id}/leads/{email}`
-4. `get_lead` — `GET /api/campaigns/{id}/leads/{email}`
-5. `delete_lead` — `DELETE /api/campaigns/{id}/leads/{email}`
-6. `get_activities` — `GET /api/activities`
 
 **Deliverables**:
 - `lemlist-n8n/workflow.json` — Exported n8n workflow
