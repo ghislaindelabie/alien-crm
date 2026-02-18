@@ -2,7 +2,7 @@
 
 **Maintained by**: Orchestrator session
 **Last updated**: Feb 18, 2026
-**Overall status**: 🟢 Sessions A/B/C Part 1 complete — gate open for Session C Part 2 (awaiting Notion DB IDs)
+**Overall status**: 🟡 Sessions A/B/C Part 1 complete — 3/4 Notion DB IDs known — gate opens when Interactions DB is created
 
 ---
 
@@ -13,7 +13,7 @@
 | **A** | Phase 0 — Notion CRM Setup | `feature/phase0-notion-setup` | `.trees/session-a` | ✅ Done — Feb 18 |
 | **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | `.trees/session-b` | ✅ Done — Feb 18 |
 | **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | `.trees/session-c` | ✅ Done — Feb 18 |
-| **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | 🔒 Gated — awaiting Notion DB IDs from Ghislain |
+| **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | 🟡 3/4 DB IDs available — awaiting Interactions DB creation (task 0.6) |
 
 ---
 
@@ -208,4 +208,17 @@ All parallel sessions now run in isolated git worktrees. See `CLAUDE.md` for ful
 | `.trees/session-b` | `feature/phase1-lemlist-mcp` | Session B workspace |
 | `.trees/session-c` | `feature/phase2-notion-mcp` | Session C workspace |
 
-**To resume Session C Part 2**: `cd .trees/session-c && claude` — then provide Notion DB IDs.
+**To resume Session C Part 2**: `cd .trees/session-c && claude` — provide the DB IDs below and ask it to replace placeholders and run live tests.
+
+## Known Notion DB IDs
+
+Collected Feb 18 via direct Notion MCP fetch. Use these to replace `{{*_DB_ID}}` placeholders in `notion-crm/prompt-templates.md`.
+
+| Database | Notion DB ID | Status |
+|----------|-------------|--------|
+| Companies | `090be07e-34f7-4c30-a16a-f4a737182fa7` | ✅ Live |
+| Contacts | `1c2d577a-a980-46a5-8482-87505e8a8757` | ✅ Live |
+| Deals | `219c802c-bf01-4d92-871b-dcf0127acc35` | ✅ Live |
+| Interactions | *(not created yet — task 0.6)* | ⬜ Pending |
+
+Once Ghislain creates the Interactions DB, add its ID here and signal Session C to start Part 2.
