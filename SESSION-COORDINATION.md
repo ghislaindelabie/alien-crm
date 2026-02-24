@@ -2,7 +2,7 @@
 
 **Maintained by**: Orchestrator session
 **Last updated**: Feb 18, 2026
-**Overall status**: 🟡 Sessions A/B/C Part 1 complete — Session D planned (n8n workflow build) — 3/4 Notion DB IDs known
+**Overall status**: 🟢 Sessions A/B/C/D complete — PR #5 open (Session D) — 3/4 Notion DB IDs known — pending: merge PR #5, register MCP, run live tests
 
 ---
 
@@ -14,7 +14,7 @@
 | **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | `.trees/session-b` | ✅ Done — Feb 18 |
 | **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | `.trees/session-c` | ✅ Done — Feb 18 |
 | **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | 🟡 3/4 DB IDs available — awaiting Interactions DB creation (task 0.6) |
-| **D** | Phase 1 — Build Lemlist n8n workflow | `feature/phase1-lemlist-build` | `.trees/session-d` | ⬜ Planned — gated on n8n API key + Lemlist credential in n8n |
+| **D** | Phase 1 — Build Lemlist n8n workflow | `feature/phase1-lemlist-build` | `.trees/session-d` | ✅ Done — Feb 18 — workflow live (ID: `nv32Lo6PQu1U3ZJ1`), PR #5 open, live tests pending |
 
 ---
 
@@ -181,7 +181,7 @@ Session C Part 2 ── 🟡 Awaiting Interactions DB ───────┘
 [Gate: n8n API key + Lemlist credential in n8n]
                          │
                          ▼
-Session D ── ⬜ Planned ── Build Lemlist n8n workflow (6 ops)
+Session D ── ✅ Done ── Build Lemlist n8n workflow (6 ops) — PR #5 open
                          │
                          ▼
 Task 3 (manual) ── Register Lemlist MCP + run full test checklist
@@ -191,7 +191,7 @@ Sessions A, B, C Part 1 are complete.
 
 Session C Part 2 depends on: Ghislain completing task 0.6 (Interactions DB created) AND providing DB ID.
 
-Session D depends on: n8n API key generated + Lemlist credential created in n8n + builder MCP or REST access configured.
+Session D is complete. Built via n8n REST API (Option B). Next: Ghislain merges PR #5, registers MCP endpoint, runs test checklist.
 
 ---
 
