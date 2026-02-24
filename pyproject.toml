@@ -1,0 +1,40 @@
+[project]
+name = "alien-crm"
+version = "0.1.0"
+description = "Integration hub for Alien Intelligence CRM stack (Notion + Lemlist + n8n)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "python-dotenv>=1.0",
+    "notion-client>=2.0",
+    "requests>=2.31",
+    "responses>=0.25",
+    "jsonschema>=4.20",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+markers = [
+    "unit: fast tests with no external dependencies",
+    "integration: tests against live APIs (require credentials)",
+    "e2e: end-to-end cross-system workflows",
+    "notion: tests involving Notion API",
+    "lemlist: tests involving Lemlist API",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["tests"]
+omit = ["tests/conftest.py"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 0
