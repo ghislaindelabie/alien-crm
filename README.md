@@ -57,6 +57,7 @@ Setup guide in `lemlist-n8n/README.md`. API behavior quirks documented in `lemli
 ```
 alien-crm/
 ├── README.md                              ← this file
+├── OPERATIONS.md                          ← operational manual (day-to-day usage)
 ├── CLAUDE.md                              ← Claude Code session config
 ├── pyproject.toml                         ← project config + test dependencies
 ├── .github/workflows/tests.yml            ← CI: unit tests on PRs, integration on demand
