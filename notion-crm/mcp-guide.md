@@ -274,7 +274,7 @@ Properties must match the exact type expected:
 
 ```json
 {
-  "parent": { "database_id": "{{CONTACTS_DB_ID}}" },
+  "parent": { "database_id": "1c2d577aa98046a5848287505e8a8757" },
   "properties": {
     "Name": {
       "title": [{ "text": { "content": "Jean Dupont" } }]
