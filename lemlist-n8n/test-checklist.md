@@ -87,3 +87,24 @@ Fill in after completing all tests:
 | **Total** | **12** | | | |
 
 Record any failures in the Notes column and open a blocker entry in `SESSION-COORDINATION.md` if a failure blocks Phase 3 planning.
+
+---
+
+## API Behavior Notes (discovered Feb 24)
+
+The following behaviors were confirmed during integration testing (`tests/integration/test_lemlist_api.py`, 11/11 passed). These differ from typical REST API conventions and must be accounted for in error handling:
+
+- Non-existent resources return HTTP 200 with empty body (NOT 404)
+- Non-existent campaigns return 200 with `{}`
+- Invalid email on lead creation returns 405 with `{"error": "Invalid email address"}`
+- GET /campaigns/{id}/leads/{email} returns empty body even for existing leads
+- Lead creation returns 200 (not 201) with the full lead JSON
+- DELETE returns 200 with the deleted lead JSON
+
+### Implications for MCP consumers
+
+1. **Cannot rely on HTTP status codes for error detection** — check response body instead
+2. **Lead verification must use the POST response**, not a subsequent GET (GET returns empty even for existing leads)
+3. **Edge case tests T4.1 and T4.3 expectations need updating** — Lemlist returns 200 (not 404) for missing resources. The workflow will relay 200 with empty body, and the consumer must interpret empty body as "not found"
+4. **T4.2 expectation needs updating** — Invalid email returns 405 (not 400/422)
+5. **Campaign filtering on activities** — The `get_activities` tool currently fetches all activities globally. The Lemlist API supports `?campaignId=` query parameter, but this is not yet implemented in the n8n workflow
