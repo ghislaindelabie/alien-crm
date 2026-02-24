@@ -1,8 +1,12 @@
 """Unit tests: validate the Lemlist n8n workflow configuration.
 
 These tests parse workflow.json and verify structure, tool definitions,
-and parameter correctness — no API calls required. Session F should expand these.
+and parameter correctness — no API calls required.
+
+Expanded by Session F with additional validation tests (Feb 24).
 """
+
+import re
 
 import pytest
 
@@ -172,3 +176,113 @@ class TestToolParameters:
         assert "$fromAI" not in node["parameters"]["url"], (
             "list_campaigns should not require dynamic parameters"
         )
+
+    def test_get_activities_supports_campaign_filter(self, workflow_data):
+        """Verify get_activities URL can accept optional campaignId.
+
+        The Lemlist API supports ?campaignId= on /api/activities.
+        The current workflow uses a static URL — this test documents
+        that campaign filtering is not yet supported in the workflow.
+        """
+        tools = self._tool_nodes(workflow_data)
+        node = tools.get("get_activities")
+        if not node:
+            pytest.skip("get_activities not in workflow")
+        url = node["parameters"]["url"]
+        # Document: current workflow does NOT have dynamic campaignId on activities
+        # This is a known limitation — activities are fetched globally only
+        assert "campaignId" not in url, (
+            "get_activities currently fetches all activities globally "
+            "(campaign filtering not yet implemented in workflow)"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Additional validation tests (Session F, Feb 24)
+# ---------------------------------------------------------------------------
+
+class TestWorkflowIntegrity:
+    """Additional validation: unique IDs, connections, and security checks."""
+
+    def test_all_nodes_have_unique_ids(self, workflow_data):
+        """Verify no duplicate node IDs exist in the workflow."""
+        node_ids = [n["id"] for n in workflow_data["nodes"]]
+        assert len(node_ids) == len(set(node_ids)), (
+            f"Duplicate node IDs found: "
+            f"{[nid for nid in node_ids if node_ids.count(nid) > 1]}"
+        )
+
+    def test_workflow_has_connections(self, workflow_data):
+        """Verify the connections key exists and is non-empty."""
+        assert "connections" in workflow_data, "Workflow missing 'connections' key"
+        assert len(workflow_data["connections"]) > 0, "Connections dict is empty"
+
+    def test_all_tool_nodes_connected_to_trigger(self, workflow_data):
+        """Verify every tool node has a connection back to the MCP Server Trigger.
+
+        In the n8n MCP workflow, connections go FROM the tool TO the trigger:
+        connections[tool_name].ai_tool -> MCP Server Trigger
+        """
+        tool_nodes = [
+            n["name"] for n in workflow_data["nodes"]
+            if n["type"] == "@n8n/n8n-nodes-langchain.toolHttpRequest"
+        ]
+        connections = workflow_data.get("connections", {})
+
+        # Find the trigger node name
+        trigger = next(
+            (n["name"] for n in workflow_data["nodes"]
+             if n["type"] == "@n8n/n8n-nodes-langchain.mcpTrigger"),
+            None,
+        )
+        assert trigger is not None, "No MCP trigger found"
+
+        unconnected = []
+        for tool_name in tool_nodes:
+            if tool_name not in connections:
+                unconnected.append(tool_name)
+                continue
+            tool_conns = connections[tool_name]
+            ai_tool_conns = tool_conns.get("ai_tool", [])
+            # Check that at least one connection points to the trigger
+            connected_to_trigger = any(
+                conn.get("node") == trigger
+                for conn_group in ai_tool_conns
+                for conn in conn_group
+            )
+            if not connected_to_trigger:
+                unconnected.append(tool_name)
+
+        assert len(unconnected) == 0, (
+            f"Tool nodes not connected to trigger: {unconnected}"
+        )
+
+    def test_no_hardcoded_credentials(self, workflow_json_path):
+        """Verify no API keys, tokens, or secrets appear in workflow.json.
+
+        The workflow should reference n8n credentials by ID (opaque internal
+        identifiers), not contain actual API keys or bearer tokens.
+        """
+        with open(workflow_json_path) as f:
+            raw_content = f.read()
+
+        # Patterns that would indicate hardcoded credentials
+        secret_patterns = [
+            # Lemlist API keys (typically start with a specific prefix)
+            r"api[_-]?key\s*[:=]\s*['\"]?[a-zA-Z0-9]{20,}",
+            # Bearer tokens in plain text
+            r"Bearer\s+[a-zA-Z0-9._-]{20,}",
+            # Generic long hex secrets
+            r"['\"][0-9a-f]{32,}['\"]",
+            # Environment variable values leaked (key=value patterns)
+            r"LEMLIST_API_KEY\s*=\s*\S+",
+            # Basic auth credentials
+            r"Authorization.*Basic\s+[A-Za-z0-9+/=]{20,}",
+        ]
+
+        for pattern in secret_patterns:
+            matches = re.findall(pattern, raw_content, re.IGNORECASE)
+            assert len(matches) == 0, (
+                f"Possible hardcoded credential found matching pattern "
+                f"'{pattern}': {matches}"
+            )
