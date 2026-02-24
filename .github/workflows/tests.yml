@@ -1,0 +1,56 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [v0.1.0, main]
+  workflow_dispatch:
+    inputs:
+      run_integration:
+        description: "Run integration tests (requires secrets)"
+        type: boolean
+        default: false
+
+jobs:
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e ".[test]"
+
+      - name: Run unit tests
+        run: python -m pytest tests/unit/ -v --tb=short -m "unit or not integration"
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.event.inputs.run_integration == 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -e ".[test]"
+
+      - name: Run integration tests
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_CONTACTS_DB_ID: ${{ secrets.NOTION_CONTACTS_DB_ID }}
+          NOTION_COMPANIES_DB_ID: ${{ secrets.NOTION_COMPANIES_DB_ID }}
+          NOTION_DEALS_DB_ID: ${{ secrets.NOTION_DEALS_DB_ID }}
+          NOTION_INTERACTIONS_DB_ID: ${{ secrets.NOTION_INTERACTIONS_DB_ID }}
+          LEMLIST_API_KEY: ${{ secrets.LEMLIST_API_KEY }}
+          N8N_MCP_URL: ${{ secrets.N8N_MCP_URL }}
+          N8N_MCP_TOKEN: ${{ secrets.N8N_MCP_TOKEN }}
+        run: python -m pytest tests/integration/ -v --tb=short -m "integration"
