@@ -1,7 +1,7 @@
 # Notion CRM — Database IDs
 
-> Generated: Feb 18, 2026
-> Required for: Session C Part 2, ACTION-PLAN tasks 2.2–2.3, n8n sync workflows (Phase 3+)
+> Generated: Feb 18, 2026 | Updated: Feb 24, 2026
+> Used by: prompt-templates.md, mcp-guide.md, tests/conftest.py, n8n sync workflows (Phase 3+)
 
 ## Database IDs
 

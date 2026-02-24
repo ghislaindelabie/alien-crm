@@ -1,6 +1,6 @@
 # Notion CRM
 
-Notion CRM setup docs and Claude MCP interaction guides for Alien Intelligence's CRM stack (replacing Folk).
+Notion CRM setup documentation and Claude MCP interaction guides for Alien Intelligence's CRM stack (replacing Folk CRM).
 
 ---
 
@@ -8,16 +8,19 @@ Notion CRM setup docs and Claude MCP interaction guides for Alien Intelligence's
 
 This directory contains everything needed to set up and operate the Notion CRM:
 
-- **schemas.md** — Exact property specs for all 4 databases (create these in Notion)
-- **import-guide.md** — Step-by-step Folk CSV → Notion import guide
-- **prompt-templates.md** — Claude prompt templates for common CRM operations *(Session C)*
-- **mcp-guide.md** — How Claude queries and writes to the Notion CRM via MCP *(Session C)*
+| Document | Purpose |
+|----------|---------|
+| `schemas.md` | Exact property specs for all 4 databases |
+| `db-ids.md` | Database IDs, data source IDs, and Notion URLs |
+| `import-guide.md` | Folk CSV → Notion import guide |
+| `prompt-templates.md` | Ready-to-use Claude prompts for CRM operations |
+| `mcp-guide.md` | Filter patterns, pagination, and query guide for Claude |
 
 ---
 
 ## Database Structure
 
-The CRM is built on 4 linked Notion databases:
+Four linked Notion databases with cross-DB relations:
 
 ```
 Companies ◄────────── Contacts
@@ -29,28 +32,14 @@ Companies ◄────────── Contacts
            Interactions
 ```
 
-| Database | Purpose |
-|----------|---------|
-| **Contacts** | Individual contacts — status, source, owner, Lemlist campaign |
-| **Companies** | Company records — linked to contacts and deals |
-| **Deals** | Sales pipeline — stages, PACTS scoring, close dates |
-| **Interactions** | Touchpoint log — emails, calls, meetings; auto-populated by n8n (Phase 4) |
+| Database | Title property | Purpose |
+|----------|---------------|---------|
+| **Contacts** | `Name` | People — status, source, owner, Lemlist campaign |
+| **Companies** | `Name` | Organizations — linked to contacts and deals |
+| **Deals/Pipeline** | `Deal Name` | Sales pipeline — stages, PACTS scoring, close dates |
+| **Interactions** | `Subject` | Touchpoint log — emails, calls, meetings |
 
----
-
-## Setup Sequence
-
-### Phase 0 — Build the CRM (tasks 0.3–0.9)
-
-1. Read `schemas.md` — understand all 4 DB property specs
-2. Create databases in this order: **Companies → Contacts → Deals → Interactions** (relations require target DB to exist first)
-3. Follow `import-guide.md` to export from Folk and import into Notion
-
-### Phase 2 — Connect Claude (task 2.1–2.3)
-
-4. Verify Notion MCP is active in Claude Code config
-5. Use `prompt-templates.md` to operate the CRM via Claude
-6. Read `mcp-guide.md` for filter patterns and query tips
+All 4 databases are live. IDs in `db-ids.md`.
 
 ---
 
@@ -66,16 +55,33 @@ Deals use the PACTS framework for objective qualification:
 | T | Timeline | 1–3 |
 | S | Strategic Fit | 1–3 |
 
-**Total**: 5–15 → Rating: 🔴 HOT (12–15) / 🟡 WARM (9–11) / 🔵 COOL (6–8) / ⚫ DISQUALIFY (≤5)
+**Total**: 5–15 → Rating: HOT (12–15) / WARM (9–11) / COOL (6–8) / DISQUALIFY (≤5)
+
+`PACTS Total` and `PACTS Rating` are **formula properties** (read-only). Set individual dimension scores; formulas recalculate automatically.
 
 Full scoring rubric in `schemas.md`.
 
 ---
 
-## Related
+## Setup Sequence
 
-| Document | Location | Purpose |
-|----------|----------|---------|
-| Migration plan | `/Productivity/CRM/ACTION-PLAN.md` | Full plan, Appendix A (schema reference), timeline |
-| Progress tracker | `/Productivity/CRM/PROGRESS.md` | Live task status |
-| Session coordination | `SESSION-COORDINATION.md` | Parallel session status (A/B/C) |
+### 1. Create databases (if not done)
+
+1. Read `schemas.md` — understand all 4 DB property specs
+2. Create in order: **Companies → Contacts → Deals → Interactions** (relations require target DB to exist first)
+3. Follow `import-guide.md` to export from Folk and import into Notion
+
+### 2. Operate via Claude
+
+1. Verify Notion MCP is active: `/mcp` in Claude Code
+2. Use `prompt-templates.md` for common CRM operations
+3. Read `mcp-guide.md` for filter syntax, pagination, and gotchas
+
+---
+
+## Key Technical Notes
+
+- **notion-client v3**: queries use `data_sources.query(data_source_id=...)` not `databases.query()`. Data source IDs are in `db-ids.md`.
+- **Formula fields are read-only**: `PACTS Total` and `PACTS Rating` cannot be set via API. Set individual PACTS scores instead.
+- **Relation filters require two steps**: query the related DB for a page ID first, then filter by that ID.
+- **Title property name varies by DB**: Contacts/Companies use `Name`, Deals use `Deal Name`, Interactions use `Subject`.
