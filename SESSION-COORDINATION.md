@@ -1,10 +1,10 @@
 # SESSION-COORDINATION.md — Parallel Session Orchestration
 
 **Maintained by**: Orchestrator session
-**Last updated**: Feb 24, 2026
-**Overall status**: All sessions complete. All PRs merged. M1 milestone delivered.
+**Last updated**: March 5, 2026
+**Overall status**: All M1 sessions complete (Feb 2026). All PRs merged. M1 milestone delivered.
 
-> **Note**: This file is historical reference. Active project status is in `README.md`.
+> **Status: COMPLETED** — All M1 tasks delivered as of Feb 2026. This document is historical reference.
 
 ---
 
@@ -15,8 +15,8 @@
 | **A** | Phase 0 — Notion CRM Setup | `feature/phase0-notion-setup` | `.trees/session-a` | ✅ Done — Feb 18 |
 | **B** | Phase 1 — Lemlist MCP via n8n | `feature/phase1-lemlist-mcp` | `.trees/session-b` | ✅ Done — Feb 18 |
 | **C Part 1** | Phase 2 — Notion MCP (docs/templates) | `feature/phase2-notion-mcp` | `.trees/session-c` | ✅ Done — Feb 18 |
-| **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | 🟡 3/4 DB IDs available — awaiting Interactions DB creation (task 0.6) |
-| **D** | Phase 1 — Build Lemlist n8n workflow | `feature/phase1-lemlist-build` | `.trees/session-d` | ✅ Done — Feb 18 — workflow live (ID: `nv32Lo6PQu1U3ZJ1`), PR #5 open, live tests pending |
+| **C Part 2** | Phase 2 — Notion MCP (live tests) | `feature/phase2-notion-mcp` | `.trees/session-c` | ✅ Done — Feb 24 |
+| **D** | Phase 1 — Build Lemlist n8n workflow | `feature/phase1-lemlist-build` | `.trees/session-d` | ✅ Done — Feb 18 — workflow live (ID: `nv32Lo6PQu1U3ZJ1`), PR merged |
 
 ---
 
@@ -178,22 +178,18 @@ Session C Part 1 ── ✅ Done ───────────────�
                                                          │
 [Gate: Ghislain creates Notion DBs + provides IDs]      │
                                                          │
-Session C Part 2 ── 🟡 Awaiting Interactions DB ───────┘
+Session C Part 2 ── ✅ Done ──────────────────────────┘
 
 [Gate: n8n API key + Lemlist credential in n8n]
                          │
                          ▼
-Session D ── ✅ Done ── Build Lemlist n8n workflow (6 ops) — PR #5 open
+Session D ── ✅ Done ── Build Lemlist n8n workflow (6 ops) — PR merged
                          │
                          ▼
 Task 3 (manual) ── Register Lemlist MCP + run full test checklist
 ```
 
-Sessions A, B, C Part 1 are complete.
-
-Session C Part 2 depends on: Ghislain completing task 0.6 (Interactions DB created) AND providing DB ID.
-
-Session D is complete. Built via n8n REST API (Option B). Next: Ghislain merges PR #5, registers MCP endpoint, runs test checklist.
+All sessions complete. M1 milestone delivered Feb 2026.
 
 ---
 
@@ -255,6 +251,6 @@ Collected Feb 18 via direct Notion MCP fetch. Use these to replace `{{*_DB_ID}}`
 | Companies | `090be07e-34f7-4c30-a16a-f4a737182fa7` | ✅ Live |
 | Contacts | `1c2d577a-a980-46a5-8482-87505e8a8757` | ✅ Live |
 | Deals | `219c802c-bf01-4d92-871b-dcf0127acc35` | ✅ Live |
-| Interactions | *(not created yet — task 0.6)* | ⬜ Pending |
+| Interactions | `da15b9bb-df06-4e67-8dc0-8c35416f0ec3` | ✅ Live |
 
-Once Ghislain creates the Interactions DB, add its ID here and signal Session C to start Part 2.
+All 4 Notion databases confirmed live. M1 complete.

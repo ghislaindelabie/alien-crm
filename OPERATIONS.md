@@ -62,9 +62,11 @@ You don't need to learn Notion API syntax. Just ask Claude what you need.
 
 **What happens**:
 1. Claude looks up Jean Dupont's contact page ID
-2. Optionally finds the related deal (BnF)
-3. Creates an Interaction record: Subject, Contact link, Date, Direction = Outbound, Summary
-4. Updates the contact's Last Interaction date
+2. Resolves the company from the contact's Company relation (or directly if specified)
+3. Optionally finds the related deal (BnF)
+4. Creates an Interaction record: Subject, Contact link, Company link, Date, Direction = Outbound, Summary
+5. Updates the contact's Last Interaction date
+6. Updates the company's Last Interaction date
 
 ### Move a deal forward
 

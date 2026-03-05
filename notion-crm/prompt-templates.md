@@ -67,6 +67,7 @@ If not found: ask me whether to create the company first or leave the relation e
 Create a new entry in the Notion Interactions database (da15b9bbdf064e678dc08c35416f0ec3) with:
 - Subject: <email subject or interaction title>
 - Contact: link to the contact named "<contact name>" in Contacts DB (1c2d577aa98046a5848287505e8a8757)
+- Company: resolve from the Contact's Company relation, or look up "<company name>" in Companies DB (090be07e34f74c30a16af4a737182fa7)
 - Date: <YYYY-MM-DD>
 - Direction: <Inbound / Outbound>
 - Summary: <one-line summary>
@@ -78,6 +79,7 @@ If the interaction relates to an open deal, also link:
 - Deal: the deal named "<deal name>" in Deals DB (219c802cbf014d92871bdcf0127acc35)
 
 Then update the Contact's Last Interaction date to <date>.
+Also update the Company's Last Interaction date to <date>.
 ```
 
 ---

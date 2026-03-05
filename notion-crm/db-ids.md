@@ -1,6 +1,6 @@
 # Notion CRM — Database IDs
 
-> Generated: Feb 18, 2026 | Updated: Feb 24, 2026
+> Generated: Feb 18, 2026 | Updated: March 5, 2026 | Last verified: March 5, 2026
 > Used by: prompt-templates.md, mcp-guide.md, tests/conftest.py, n8n sync workflows (Phase 3+)
 
 ## Database IDs

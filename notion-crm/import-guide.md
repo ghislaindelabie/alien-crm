@@ -1,5 +1,7 @@
 # Folk CSV → Notion Import Guide
 
+> **Note**: Folk → Notion migration completed Feb 2026. This guide is retained for reference.
+
 > **Covers**: tasks 0.1, 0.2, 0.7, 0.8 in ACTION-PLAN.md
 > **Prerequisites**: Notion databases created (tasks 0.3–0.6, see `schemas.md`)
 
