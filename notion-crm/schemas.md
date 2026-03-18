@@ -92,7 +92,15 @@ Then add back-relations (Companies → Contacts, Companies → Deals, Contacts �
 | Company | Relation → Companies | |
 | Contact | Relation → Contacts | Primary contact for this deal |
 | Stage | Select | See options below |
-| Value | Number | Format: € (euro) |
+| Deal Type | Select | `Project` / `ARR` — see Revenue section below |
+| Client Role | Select | `Content Owner` / `AI Consumer` / `Both` |
+| Value | Number | Format: € (euro) — headline deal value |
+| ACV 2026 | Number | Format: € — Annual Contract Value for 2026 (ARR deals) |
+| ACV 2027 | Number | Format: € — Annual Contract Value for 2027 (ARR deals) |
+| Project Budget | Number | Format: € — Total project value (Project deals) |
+| TCV | Number | Format: € — Total Contract Value over full duration |
+| Start Date | Date | Project start or ARR contract start |
+| End Date | Date | Project end or ARR renewal date |
 | Close Date | Date | Expected close date |
 | Owner | Person | Deal owner |
 | Priority | Select | `High` / `Medium` / `Low` |

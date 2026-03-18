@@ -123,6 +123,30 @@ Notion's CSV import maps column headers to property names. **Rename the CSV head
 - **Relation fields**: cannot be set via CSV — set post-import
 - **Rich text / Notes**: plain text only via CSV; formatting is lost
 
+### 3.4 Notes strategy: page body vs. comments
+
+The Notion API supports two approaches for attaching notes to pages:
+
+| Approach | API | Timestamp | Best for |
+|----------|-----|-----------|----------|
+| **Page body blocks** | `pages.create(children=[...])` | Manual (author + date in heading) | Historical imports (preserves original dates) |
+| **Page comments** | `comments.create(parent={"page_id": ...}, rich_text=[...])` | Auto-set to creation time (cannot backdate) | New notes going forward (real-time timestamps) |
+
+**Current state (v0.1.0):** The Folk import script uses page body blocks. Historical Folk notes show their original date in headings (e.g., "Alice — 2025-06-15").
+
+**Going forward:** New notes added manually or via Claude MCP should use the **Comments API** (`notion.comments.create()`). This provides:
+- Native comment threading in the Notion UI
+- Accurate timestamps
+- Visible in the page's comment sidebar
+
+```python
+# Example: adding a note as a comment
+notion.comments.create(
+    parent={"page_id": page_id},
+    rich_text=[{"type": "text", "text": {"content": "Meeting notes: discussed pricing..."}}],
+)
+```
+
 ---
 
 ## Part 4 — Post-Import: Link Contacts to Companies
