@@ -60,6 +60,8 @@ Interactions          Deals/Pipeline
 | `Contacts` | relation | → Contacts DB (auto-populated from Contacts side) |
 | `Deals` | relation | → Deals DB (auto-populated from Deals side) |
 | `Status` | select | `Prospect` / `Active` / `Partner` / `Churned` |
+| `Last Interaction` | date | Most recent interaction date |
+| `Interactions` | relation | → Interactions DB (auto-populated from Interactions side) |
 | `Notes` | rich_text | |
 
 ### Deals / Pipeline
@@ -91,6 +93,7 @@ Interactions          Deals/Pipeline
 |----------|------------|----------------|
 | `Subject` | title | Email subject or interaction label |
 | `Contact` | relation | → Contacts DB |
+| `Company` | relation | → Companies DB |
 | `Date` | date | Timestamp |
 | `Direction` | select | `Inbound` / `Outbound` |
 | `Summary` | rich_text | One-line summary (Haiku-generated or manual) |
@@ -374,6 +377,8 @@ Full email body text in Interactions is stored as page blocks (via `notion_get_p
 
 ### Logging an interaction
 1. Resolve Contact page ID
-2. Optionally resolve Deal page ID
-3. `notion_create_page` on Interactions
-4. `notion_update_page` on Contact to update `Last Interaction` date (if n8n not yet active)
+2. Resolve Company page ID (from Contact's Company relation, or directly if specified)
+3. Optionally resolve Deal page ID
+4. `notion_create_page` on Interactions with Contact, Company, and optionally Deal relations
+5. `notion_update_page` on Contact to update `Last Interaction` date
+6. `notion_update_page` on Company to update `Last Interaction` date

@@ -30,8 +30,10 @@ Then add back-relations (Companies → Contacts, Companies → Deals, Contacts �
 | Industry | Select | See options below |
 | Size | Select | `1–10` / `10–50` / `50–200` / `200–1000` / `1000+` |
 | Status | Select | `Prospect` / `Active` / `Partner` / `Churned` |
+| Last Interaction | Date | Most recent interaction date — updated when logging interactions |
 | Contacts | Relation → Contacts | Synced from Contacts side |
 | Deals | Relation → Deals | Synced from Deals side |
+| Interactions | Relation → Interactions | Synced from Interactions side (Company relation) |
 | Notes | Rich text | |
 
 ### Industry select options (recommended)
@@ -170,6 +172,7 @@ if(prop("PACTS Total") >= 12, "🔴 HOT",
 | Direction | Select | `Inbound` / `Outbound` |
 | Contact | Relation → Contacts | |
 | Deal | Relation → Deals | Optional — link if deal-related |
+| Company | Relation → Companies | Link to company (creates back-relation on Companies) |
 | Summary | Rich text | Manual note or Haiku-generated one-liner (Phase 4) |
 | Priority | Select | `High` / `Medium` / `Low` |
 | Action Type | Select | `new_lead` / `existing_update` / `meeting_request` / `follow_up` / `irrelevant` |
@@ -204,6 +207,7 @@ After creating all 4 databases, verify these back-relations are synced (Notion c
 
 - [ ] Companies → Contacts (synced property name: `Contacts`)
 - [ ] Companies → Deals (synced property name: `Deals`)
+- [ ] Companies → Interactions (synced property name: `Related to Interactions (Company)`)
 - [ ] Contacts → Company (synced property name: `Contacts` on Companies side)
 - [ ] Contacts → Deals (synced property name: `Contact` on Deals side)
 - [ ] Contacts → Interactions (synced property name: `Contact` on Interactions side)

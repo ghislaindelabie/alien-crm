@@ -1,5 +1,7 @@
 # Lemlist n8n Workflow — Build Plan
 
+> **Status: COMPLETED** — Workflow built and deployed (ID: nv32Lo6PQu1U3ZJ1). This plan is historical reference.
+
 **Owner**: Session D (`feature/phase1-lemlist-build`)
 **Goal**: Build a custom n8n workflow that exposes 6 Lemlist operations as MCP tools.
 **Context**: Template #5233 was paid ($9.99) — we build a custom workflow instead, using HTTP Request nodes calling the Lemlist API directly.
